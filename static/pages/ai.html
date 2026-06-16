@@ -1,0 +1,161 @@
+<div id="page-ai-project" class="page">
+    <div class="breadcrumb">
+        <span class="breadcrumb-item">云编程</span>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-item active">项目详情</span>
+    </div>
+
+    <div id="cloudTab-project" class="cloud-tab-content">
+        <div class="card cloud-project-toolbar">
+            <div class="form-group">
+                <label>当前项目</label>
+                <select id="cloudProjectService" onchange="onCloudProjectChange()"></select>
+            </div>
+            <div class="cloud-toolbar-actions">
+                <button class="btn-default" onclick="loadCloudProjectStatus()">刷新</button>
+                <button class="btn-default" onclick="cloneCloudProject()">Clone</button>
+                <button class="btn-default" onclick="pullCloudProject()">Pull</button>
+                <button class="btn-default" onclick="pushCloudProject()">Push</button>
+                <button class="btn-primary" onclick="analyzeCloudProject()">让 AI 阅读项目</button>
+            </div>
+        </div>
+
+        <div class="cloud-overview">
+            <div class="cloud-metric"><span>当前分支</span><strong id="cloudCurrentBranch">-</strong></div>
+            <div class="cloud-metric"><span>工作区</span><strong id="cloudWorkspaceState">未选择项目</strong></div>
+            <div class="cloud-metric cloud-metric-wide"><span>代码仓库</span><strong id="cloudRepositoryUrl">-</strong></div>
+        </div>
+
+        <div class="cloud-project-grid">
+            <div class="card">
+                <div class="card-title">近期提交</div>
+                <div id="cloudProjectCommits" class="cloud-commit-list">
+                    <div class="empty">选择项目后查看近期提交</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">分支与工作区</div>
+                <div class="form-row cloud-branch-row">
+                    <select id="cloudProjectBranch"></select>
+                    <input id="cloudProjectCheckoutBranch" placeholder="输入新分支或远程分支名">
+                    <button class="btn-default" onclick="checkoutCloudProjectBranch()">切换</button>
+                </div>
+                <pre id="cloudProjectChanges" class="cloud-changes">请选择项目</pre>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="cloud-section-head">
+                <div>
+                    <div class="card-title">代码浏览</div>
+                    <div class="cloud-muted">聚焦目录结构与当前文件，编辑能力后续逐步开放。</div>
+                </div>
+                <button class="btn-primary btn-sm" onclick="analyzeCloudCodeFile()">让 AI 分析当前文件</button>
+            </div>
+            <div class="form-row cloud-code-path">
+                <input id="cloudCodeDirPath" placeholder="目录路径，留空表示仓库根目录">
+                <button class="btn-default" onclick="loadCloudCodeTree()">浏览目录</button>
+                <input id="cloudCodeFilePath" placeholder="文件路径，如 service/user.go">
+                <button class="btn-default" onclick="readCloudCodeFile()">读取文件</button>
+            </div>
+            <div id="cloudCodeTree" class="cloud-code-tree"></div>
+            <textarea id="cloudCodeFileContent" class="cloud-code-viewer" rows="18" spellcheck="false" readonly
+                placeholder="选择文件后在这里阅读代码"></textarea>
+        </div>
+    </div>
+</div>
+
+<div id="page-ai-chat" class="page">
+    <div class="breadcrumb">
+        <span class="breadcrumb-item">云编程</span>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-item active">AI 对话</span>
+    </div>
+
+    <div id="cloudTab-chat" class="cloud-tab-content">
+        <div class="card ai-chat-panel">
+            <div class="ai-chat-head">
+                <div>
+                    <div class="card-title">AI 对话</div>
+                    <div class="ai-chat-subtitle">不同上下文的对话相互独立，可随时切换。</div>
+                </div>
+                <div class="form-row cloud-chat-controls">
+                    <select id="aiContextSelect" onchange="onAIContextChange()">
+                        <option value="general">通用研发</option>
+                        <option value="project">当前项目</option>
+                        <option value="file">当前文件</option>
+                        <option value="schema">Schema 增强</option>
+                    </select>
+                    <div id="aiChatStatus" class="ai-chat-status">Ready</div>
+                </div>
+            </div>
+            <div id="aiChatMessages" class="ai-chat-messages"></div>
+            <div class="ai-composer">
+                <textarea id="aiUserInput" rows="3" placeholder="描述问题，让 AI 协助阅读、分析和开发排查。"></textarea>
+                <div class="ai-composer-actions">
+                    <button class="btn-default btn-sm" onclick="clearAIConversation()">清空当前上下文</button>
+                    <button class="btn-primary" id="aiSendBtn" onclick="sendAIMessage()">发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="page-ai-settings" class="page">
+    <div class="breadcrumb">
+        <span class="breadcrumb-item">云编程</span>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-item active">设置</span>
+    </div>
+
+    <div id="cloudTab-settings" class="cloud-tab-content">
+        <div class="ai-config-layout">
+            <div class="card ai-config-list-panel">
+                <div class="ai-config-list-head">
+                    <div>
+                        <div class="card-title">AI 配置列表</div>
+                        <div class="ai-config-list-subtitle">展示已保存的 AI 配置，并可直接切换启用状态。</div>
+                    </div>
+                    <button class="btn-default btn-sm" onclick="newAIConfig()">新建配置</button>
+                </div>
+                <div id="aiConfigList" class="ai-config-list"></div>
+            </div>
+            <div class="card ai-settings-panel">
+                <div class="ai-settings-head">
+                    <div class="card-title">AI 设置</div>
+                    <label class="cloud-checkbox ai-enabled-switch"><input id="aiConfigEnabled" type="checkbox"> 启用此配置</label>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>名称</label><input id="aiConfigName" type="text" placeholder="如 Zhipu Coding"></div>
+                    <div class="form-group"><label>昵称</label><input id="aiConfigNickname" type="text" placeholder="如 小智"></div>
+                    <div class="form-group"><label>备注</label><input id="aiConfigRemark" type="text" placeholder="团队共享主配置"></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>AI 提供方</label><select id="aiProvider" onchange="onAIProviderChange()"><option value="openai">OpenAI</option><option value="zhipu">Zhipu GLM</option></select></div>
+                    <div class="form-group"><label>地址预设</label><select id="aiBaseUrlPreset" onchange="onAIBaseUrlPresetChange()"><option value="https://api.openai.com/v1">OpenAI 官方</option><option value="https://open.bigmodel.cn/api/paas/v4">Zhipu 官方</option><option value="custom">自定义地址</option></select></div>
+                </div>
+                <div class="form-group"><label>实际请求地址</label><input id="aiBaseUrl" type="text" placeholder="https://open.bigmodel.cn/api/paas/v4"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>API Key</label><input id="aiApiKey" type="password" placeholder="留空表示不修改已保存 Key" autocomplete="off"></div>
+                    <div class="form-group"><label>模型</label><input id="aiModel" type="text" value="glm-4.5-air" placeholder="glm-4.5-air"></div>
+                </div>
+                <label class="cloud-checkbox"><input id="aiClearApiKey" type="checkbox"> 清空已保存的 Key</label>
+                <div class="form-group"><label>系统提示词</label><textarea id="aiSystemPrompt" rows="8" placeholder="定义 AI 的开发协作方式、项目背景和输出风格。"></textarea></div>
+                <div class="ai-settings-actions">
+                    <button class="btn-primary" onclick="saveAISettings()">保存配置</button>
+                </div>
+                <div id="aiConfigHint" class="ai-config-hint"></div>
+            </div>
+        </div>
+        <div class="card ai-audit-panel">
+            <div class="ai-config-list-head">
+                <div>
+                    <div class="card-title">AI 调用记录</div>
+                    <div class="ai-config-list-subtitle">展示普通 AI 对话调用记录。</div>
+                </div>
+                <button class="btn-default btn-sm" onclick="loadAIChatRecords()">刷新</button>
+            </div>
+            <div id="aiChatRecordList" class="ai-chat-record-list"></div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+<div id="page-apis" class="page">
+    <div class="card">
+        <div class="card-title">接口查询</div>
+        <div class="filter-bar">
+            <select id="apiSvcSelect" onchange="onApiSvcChange()">
+                <option value="">选择服务</option>
+            </select>
+            <select id="apiVerSelect" onchange="loadVersionApis()">
+                <option value="">选择版本</option>
+            </select>
+            <input id="apiSearch" placeholder="搜索 URL / Controller" oninput="filterApis()">
+            <select id="apiMethodFilter" onchange="filterApis()">
+                <option value="">全部方法</option>
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DELETE</option>
+            </select>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-title">接口列表 <span id="apiCountLabel" style="font-weight:400;color:#999;font-size:12px"></span></div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:70px">方法</th>
+                    <th>URL</th>
+                    <th>Controller</th>
+                    <th>方法名</th>
+                    <th>返回类型</th>
+                    <th style="width:80px">操作</th>
+                </tr>
+            </thead>
+            <tbody id="apiList"></tbody>
+        </table>
+    </div>
+</div>

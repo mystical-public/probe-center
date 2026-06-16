@@ -1,0 +1,75 @@
+<div id="page-backend-analysis" class="page backend-map-page">
+    <div class="backend-shell">
+        <header class="backend-topbar">
+            <div class="backend-brand"><b>CF</b><span>代码事实分析<small>基于数据库静态关系，不接入 AI</small></span></div>
+            <label>分析项目<select id="backendProjectSelect" onchange="backendSelectProject(this.value)"></select></label>
+            <label>分析版本<select id="backendSnapshotSelect" onchange="backendSelectSnapshot(this.value)"></select></label>
+            <button onclick="backendOpenProjectCreator()">新建项目</button>
+            <button onclick="backendOpenSnapshotCreator()">新建分析</button>
+            <button onclick="backendReload()">刷新</button>
+        </header>
+
+        <nav class="backend-panels">
+            <button class="active" data-panel="overview" onclick="backendSwitchPanel('overview',this)">项目总览</button>
+            <button data-panel="module" onclick="backendSwitchPanel('module',this)">服务依赖图</button>
+            <button data-panel="inheritance" onclick="backendSwitchPanel('inheritance',this)">类继承与实现</button>
+            <button data-panel="method" onclick="backendSwitchPanel('method',this)">方法调用关系</button>
+            <span id="backendStatus">请选择或新建分析项目</span>
+        </nav>
+
+        <section id="backendOverview" class="backend-overview"></section>
+        <section id="backendGraphPanel" class="backend-graph-panel">
+            <main class="backend-canvas-wrap">
+                <div class="backend-canvas-tools">
+                    <span id="backendGraphHint">滚轮缩放 · 拖动画布 · 包结构相近的节点会靠近排列</span>
+                    <label id="backendPrecisionControl" class="backend-precision">展示精度
+                        <input id="backendPrecision" type="range" min="1" max="3" step="1" value="1" oninput="backendSetPrecision(this.value)">
+                        <span><i>包</i><i>类</i><i>方法</i></span>
+                    </label>
+                    <label class="backend-range-control">DFS 深度
+                        <input type="range" min="1" max="8" step="1" value="1" oninput="backendSetDFSDepth(this.value)">
+                        <b id="backendDFSDepthValue">1</b>
+                    </label>
+                    <label class="backend-range-control">连线透明度
+                        <input type="range" min="0.1" max="1" step="0.05" value="0.72" oninput="backendSetEdgeOpacity(this.value)">
+                        <b id="backendEdgeOpacityValue">72%</b>
+                    </label>
+                    <b id="backendZoomText">100%</b>
+                    <button onclick="backendZoomBy(1.2)">放大</button>
+                    <button onclick="backendZoomBy(0.82)">缩小</button>
+                    <button onclick="backendFitGraph()">适应窗口</button>
+                </div>
+                <div id="backendViewport" class="backend-viewport">
+                    <div id="backendWorld" class="backend-world">
+                        <svg id="backendEdges"></svg>
+                        <div id="backendNodes"></div>
+                    </div>
+                    <div id="backendEmpty">当前分析版本没有可展示的关系数据</div>
+                </div>
+                <footer><i class="dependency"></i>依赖/调用 <i class="extends"></i>继承 <i class="implements"></i>实现 <span>左键锁定并按 DFS 高亮 · 右键释放锁定</span></footer>
+            </main>
+        </section>
+
+        <section id="backendCreator" class="backend-creator">
+            <div class="backend-creator-head">
+                <div><small>新建分析项目</small><h2>选择一个已经配置代码仓库的服务</h2><p>项目会复用服务的 Git 工作区，并在后续分析中生成代码事实快照。</p></div>
+                <button onclick="backendCloseCreators()">关闭</button>
+            </div>
+            <div id="backendServiceCards" class="backend-service-cards"></div>
+            <div class="backend-creator-action"><span id="backendCreatorHint">请选择服务</span><button class="primary" onclick="backendConfirmProject()">创建分析项目</button></div>
+        </section>
+
+        <section id="backendSnapshotCreator" class="backend-creator backend-snapshot-creator">
+            <div class="backend-creator-head">
+                <div><small>新建分析版本</small><h2>配置本次静态代码分析</h2><p>分析将读取当前项目工作区，不调用 AI。</p></div>
+                <button onclick="backendCloseCreators()">关闭</button>
+            </div>
+            <div class="backend-snapshot-form">
+                <label>版本名称<input id="backendSnapshotName" placeholder="例如：主干代码分析"></label>
+                <label>源码根目录<input id="backendSourceRoot" placeholder="留空分析整个仓库，例如 src/main"></label>
+                <div class="backend-flow-preview"><b>代码工作区</b><span>扫描文件</span><span>识别包 / 类 / 方法</span><span>汇总调用方向与频率</span><b>生成可视化面板</b></div>
+            </div>
+            <div class="backend-creator-action"><span>分析过程会异步执行</span><button class="primary" onclick="backendConfirmSnapshot()">开始分析</button></div>
+        </section>
+    </div>
+</div>

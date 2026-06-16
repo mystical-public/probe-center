@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probe Center</title>
+    <link rel="stylesheet" href="common.css?v=20260614-auth">
+    <link rel="stylesheet" href="backend-analysis.css?v=20260615-cluster-readable">
+</head>
+
+<body>
+    <div id="authScreen" class="auth-screen">
+        <div class="auth-panel">
+            <div class="auth-brand">Probe Center</div>
+            <h1 id="authTitle">登录工作台</h1>
+            <p id="authSubtitle">登录后访问被授权的项目与工具。</p>
+            <form onsubmit="submitAuth(event)">
+                <label>用户名</label>
+                <input id="authUsername" autocomplete="username" required minlength="3">
+                <label>密码</label>
+                <input id="authPassword" type="password" autocomplete="current-password" required minlength="6">
+                <div id="authError" class="auth-error"></div>
+                <button class="auth-submit" type="submit">继续</button>
+            </form>
+            <button class="auth-switch" type="button" onclick="toggleAuthMode()">没有账号？注册</button>
+        </div>
+    </div>
+    <div id="header"></div>
+    <div id="sidebar"></div>
+    <div class="main" id="main-content"></div>
+    <div id="footer"></div>
+
+    <script src="app.js?v=20260614-nginx-basic-auth"></script>
+    <script src="backend-analysis.js?v=20260615-cluster-readable"></script>
+    <script src="agent-trace.js?v=20260602-console-column-stepper"></script>
+    <script src="test-ui.js?v=20260517"></script>
+    <script src="test-flow.js?v=20260614-nginx-basic-auth"></script>
+
+</body>
+
+</html>

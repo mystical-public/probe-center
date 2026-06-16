@@ -1,0 +1,57 @@
+<div id="page-params" class="page">
+    <div class="card">
+        <div class="card-title">基础参数管理</div>
+        <p style="font-size:12px;color:#999;margin-bottom:14px">补充切面感知不到的参数（如 Authorization、traceId 等）</p>
+        <div class="filter-bar">
+            <select id="paramSvcSelect" onchange="loadBaseParams()">
+                <option value="">选择服务</option>
+            </select>
+        </div>
+    </div>
+    <div id="paramForm" class="card" style="display:none">
+        <div class="card-title">添加参数</div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>参数名</label>
+                <input id="bpName" placeholder="Authorization">
+            </div>
+            <div class="form-group">
+                <label>类型</label>
+                <input id="bpType" value="string">
+            </div>
+            <div class="form-group">
+                <label>位置</label>
+                <select id="bpParamType">
+                    <option value="header">header</option>
+                    <option value="query">query</option>
+                    <option value="cookie">cookie</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>示例值</label>
+                <input id="bpExample" placeholder="Bearer xxx">
+            </div>
+            <div class="form-group">
+                <label>说明</label>
+                <input id="bpDesc" placeholder="认证令牌">
+            </div>
+            <button class="btn-primary" onclick="addBaseParam()">添加</button>
+        </div>
+    </div>
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>参数名</th>
+                    <th>类型</th>
+                    <th>位置</th>
+                    <th>示例</th>
+                    <th>说明</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="bpList"></tbody>
+        </table>
+    </div>
+</div>

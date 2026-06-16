@@ -1,0 +1,85 @@
+<div id="page-load-tests" class="page">
+    <div class="card">
+        <div class="card-title">压测任务管理</div>
+        <div class="filter-bar">
+            <select id="ltSvcSelect" onchange="loadLoadTests()">
+                <option value="">选择服务</option>
+            </select>
+            <button class="btn-primary" onclick="showCreateLoadTest()">新建压测</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">压测任务列表</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>名称</th>
+                    <th>并发数</th>
+                    <th>持续时间</th>
+                    <th>状态</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="ltList"></tbody>
+        </table>
+    </div>
+
+    <!-- 创建压测弹窗 -->
+    <div id="ltModal" class="modal" style="display:none">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">新建压测任务</span>
+                <span class="modal-close" onclick="closeLtModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>任务名称</label>
+                    <input id="ltName" placeholder="如：登录接口压测">
+                </div>
+                <div class="form-group">
+                    <label>选择测试用例</label>
+                    <select id="ltTestCase">
+                        <option value="">选择测试用例</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>并发数</label>
+                        <input type="number" id="ltConcurrency" value="10" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>持续时间（秒）</label>
+                        <input type="number" id="ltDuration" value="60" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>总请求数（0=不限）</label>
+                        <input type="number" id="ltTotalReqs" value="0" min="0">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-default" onclick="closeLtModal()">取消</button>
+                <button class="btn-primary" onclick="saveLt()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 压测结果弹窗 -->
+    <div id="ltResultModal" class="modal" style="display:none">
+        <div class="modal-content" style="max-width:900px">
+            <div class="modal-header">
+                <span class="modal-title">压测结果</span>
+                <span class="modal-close" onclick="closeLtResultModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="ltResultContent"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-default" onclick="closeLtResultModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>

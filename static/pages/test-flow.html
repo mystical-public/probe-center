@@ -1,0 +1,143 @@
+<div id="page-test-flow" class="page">
+    <div class="breadcrumb">
+        <span class="breadcrumb-item" onclick="navigate('test-services', document.querySelector('[data-page=" test-services"]'))">← 返回测试</span>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-item active">测试流编排</span>
+    </div>
+
+    <!-- 顶部工具栏 -->
+    <div class="card" style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div style="display:flex;align-items:center;gap:12px">
+            <label style="font-size:13px;color:#666">服务:</label>
+            <select id="flowServiceSelect" onchange="onFlowServiceSelectChange()" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;min-width:180px">
+                <option value="">选择服务</option>
+            </select>
+            <button class="btn-primary btn-sm" onclick="executeFlow()">▶ 执行全部</button>
+            <button class="btn-default btn-sm" onclick="saveFlow()">💾 保存</button>
+            <button class="btn-default btn-sm" onclick="newFlow()">📄 新建</button>
+            <button class="btn-default btn-sm" onclick="exportFlow()">📤 导出</button>
+            <button class="btn-default btn-sm" onclick="importFlow()">📥 导入</button>
+            <button class="btn-danger btn-sm" onclick="clearFlow()">🗑 清空</button>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#666;user-select:none">
+                <input type="checkbox" id="flowGlobalCodeAssertion" checked onchange="onGlobalAssertionToggle(this)">
+                <span>全局断言: code == 0</span>
+            </label>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+            <button class="btn-default btn-sm" onclick="toggleVarPool()" id="varPoolToggleBtn">📦 变量池 (<span id="varPoolCount">0</span>)</button>
+            <button class="btn-default btn-sm" onclick="zoomIn()">🔍+</button>
+            <button class="btn-default btn-sm" onclick="zoomOut()">🔍-</button>
+            <button class="btn-default btn-sm" onclick="resetZoom()">↺</button>
+        </div>
+    </div>
+
+    <!-- 主区域：左侧列表 + 中间画布 + 右侧变量池 -->
+    <div class="test-flow-workspace" style="display:flex;gap:16px;position:relative">
+
+        <!-- 已保存的测试流列表 -->
+        <div class="card test-flow-list-panel" style="width:300px;flex-shrink:0">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid #f0f0f0;margin-bottom:8px">
+                <div style="font-weight:600;font-size:13px">📋 测试流目录</div>
+                <button class="btn-default btn-sm" onclick="createFlowFolder(null)" title="新建顶级目录" style="font-size:11px">+ 目录</button>
+            </div>
+            <div id="flowListBody">
+                <div style="color:#999;font-size:12px;padding:8px">选择服务后加载</div>
+            </div>
+        </div>
+
+        <!-- 节点画布 -->
+        <div class="card" id="flowCanvasWrapper" style="flex:1;overflow:auto;position:relative;background:#fafbfc;border-radius:6px">
+            <svg id="flowSvg" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible"></svg>
+            <div id="flowCanvas" style="position:relative;z-index:2;padding:40px;min-height:920px;transform-origin:top left"></div>
+
+            <!-- 空状态提示 -->
+            <div id="flowEmptyHint" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:#999;z-index:10">
+                <div style="font-size:48px;margin-bottom:12px">🎯</div>
+                <div style="font-size:14px">点击下方按钮添加根节点开始编排</div>
+                <button class="btn-primary" style="margin-top:16px;padding:10px 24px;font-size:14px;position:relative;z-index:20;cursor:pointer;pointer-events:auto" onclick="addRootNode()">+ 添加用户根节点</button>
+            </div>
+        </div>
+
+        <!-- 变量池面板（可折叠） -->
+        <div id="nodeDetailPanel" class="card test-flow-side-panel is-open" style="width:360px;display:flex;flex-shrink:0;overflow:hidden;padding:0">
+            <div id="nodeDetailResizeHandle" title="拖动调整宽度"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #f0f0f0">
+                <div id="nodeDetailTitle" style="font-weight:600;font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">节点详情</div>
+                <button class="btn-default btn-sm" onclick="closeNodeDetailPanel()">清空</button>
+            </div>
+            <div id="nodeDetailBody" style="overflow-y:auto;padding:14px">
+                <div style="color:#999;font-size:12px;line-height:1.7">点击中间区域的测试节点后，这里会显示节点配置、请求值和响应值。</div>
+            </div>
+        </div>
+
+        <div id="varPoolPanel" class="card test-flow-var-panel" style="width:280px;display:none;flex-shrink:0">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #f0f0f0;margin-bottom:12px">
+                <span style="font-weight:600;font-size:14px">📦 变量池</span>
+                <button class="btn-default btn-sm" onclick="toggleVarPool()">×</button>
+            </div>
+
+            <div style="font-size:11px;color:#999;margin-bottom:8px">按作用域分组展示，支持跨用户直接引用归属变量</div>
+            <div id="varPoolGroups"></div>
+
+            <div style="border-top:1px solid #f0f0f0;padding-top:12px;margin-top:12px">
+                <button class="btn-default btn-sm" style="width:100%" onclick="clearVarPool()">清空变量池</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 节点编辑弹窗 -->
+    <div id="nodeEditModal" class="modal" style="display:none;z-index:2000">
+        <div class="modal-content test-config-modal" style="max-height:85vh">
+            <div class="modal-header">
+                <span class="modal-title" id="nodeModalTitle">编辑节点</span>
+                <span class="modal-close" onclick="closeNodeModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="nodeModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="saveNodeConfig()">保存配置</button>
+                <button class="btn-default" onclick="closeNodeModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 执行结果浮动按钮（右上角） -->
+    <div id="flowResultBtn" style="display:none;position:fixed;top:16px;right:16px;z-index:1500">
+        <button class="btn-primary" style="padding:10px 20px;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,0.2);border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:8px" onclick="openFlowResultModal()">
+            <span>📊</span>
+            <span id="flowResultBtnText">查看结果</span>
+        </button>
+    </div>
+
+    <!-- 执行结果弹窗 -->
+    <div id="flowResultModal" class="modal" style="display:none;z-index:2000">
+        <div class="modal-content" style="max-width:800px;max-height:85vh">
+            <div class="modal-header">
+                <span class="modal-title">执行结果</span>
+                <span class="modal-close" onclick="document.getElementById('flowResultModal').style.display='none'">&times;</span>
+            </div>
+            <div class="modal-body" id="flowResultBody" style="max-height:60vh;overflow-y:auto"></div>
+            <div class="modal-footer">
+                <button class="btn-default" onclick="document.getElementById('flowResultModal').style.display='none'">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="flowJsonViewerModal" class="flow-json-viewer-modal" style="display:none">
+        <div class="flow-json-viewer-shell">
+            <div class="flow-json-viewer-header">
+                <div style="min-width:0">
+                    <div id="flowJsonViewerTitle" class="flow-json-viewer-title">JSON 预览</div>
+                    <div class="flow-json-viewer-subtitle">支持全屏查看、搜索定位和一键折叠</div>
+                </div>
+                <button class="btn-default btn-sm" type="button" onclick="closeFlowJsonViewer()">退出</button>
+            </div>
+            <div class="flow-json-viewer-toolbar">
+                <input id="flowJsonViewerSearch" type="text" placeholder="搜索字段名、路径或值" oninput="renderFlowJsonViewer()">
+                <button class="btn-default btn-sm" type="button" onclick="expandAllFlowJsonNodes()">展开全部</button>
+                <button class="btn-default btn-sm" type="button" onclick="collapseAllFlowJsonNodes()">折叠全部</button>
+            </div>
+            <div id="flowJsonViewerStats" class="flow-json-viewer-stats"></div>
+            <div id="flowJsonViewerBody" class="flow-json-viewer-body"></div>
+        </div>
+    </div>
+</div>

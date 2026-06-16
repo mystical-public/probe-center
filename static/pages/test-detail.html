@@ -1,0 +1,118 @@
+<div id="page-test-detail" class="page">
+    <!-- 顶部面包屑 -->
+    <div class="breadcrumb">
+        <span class="breadcrumb-item" onclick="backToTestServices()">← 返回服务列表</span>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-item active" id="testDetailServiceName"></span>
+    </div>
+
+    <!-- API 列表 -->
+    <div class="card">
+        <div class="card-title">API 列表</div>
+        <div class="filter-bar">
+            <input id="testApiSearch" placeholder="搜索 URL / Controller" oninput="filterTestApis()">
+            <select id="testApiMethodFilter" onchange="filterTestApis()">
+                <option value="">全部方法</option>
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="DELETE">DELETE</option>
+            </select>
+        </div>
+        <div class="api-list" id="testApiList"></div>
+    </div>
+
+    <!-- 测试面板 -->
+    <div id="testPanelHost">
+    <div id="testPanel" class="card" style="display:none">
+        <div class="card-title">
+            <span id="testApiTitle"></span>
+            <button class="btn-default btn-sm" style="float:right" onclick="closeTestPanel()">关闭</button>
+        </div>
+
+        <!-- 测试用户信息（来自全局选择） -->
+        <div id="globalTestUserInfo" style="display:none;margin-bottom:16px;padding:12px;background:#f6ffed;border:1px solid #b7eb8f;border-radius:4px;font-size:12px">
+            <div style="font-weight:bold;color:#389e0d;margin-bottom:8px">全局测试用户: <span id="globalTestUserName"></span></div>
+            <div id="globalTestUserHeaders"></div>
+            <div id="globalTestUserParams"></div>
+        </div>
+
+        <!-- 参数表单 -->
+        <div id="testParamForm"></div>
+
+        <!-- 断言配置 -->
+        <div class="form-group" style="margin-top:16px">
+            <label>断言配置（可选）</label>
+            <div id="assertionList"></div>
+            <button class="btn-default btn-sm" onclick="addAssertion()">添加断言</button>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div style="margin-top:20px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <button class="btn-default" onclick="previewRequest()">📋 预览请求</button>
+            <button class="btn-success" onclick="executeTest()">执行测试</button>
+            <button class="btn-primary" onclick="saveAsTestCase()">保存为测试用例</button>
+            <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#666">
+                <span>请求模式</span>
+                <select class="probe-request-mode" onchange="setProbeRequestMode(this.value)" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:12px">
+                    <option value="server">server</option>
+                    <option value="web">web</option>
+                </select>
+            </label>
+        </div>
+
+        <!-- 请求预览面板 -->
+        <div id="requestPreview" style="margin-top:20px;display:none;border:1px solid #d9d9d9;border-radius:6px;background:#fafafa">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #f0f0f0;background:#fff;border-radius:6px 6px 0 0">
+                <span style="font-weight:600;font-size:14px;color:#333">🔍 请求预览</span>
+                <button class="btn-default btn-sm" onclick="hidePreview()">关闭</button>
+            </div>
+
+            <!-- 预览URL -->
+            <div style="padding:12px 16px;border-bottom:1px solid #f0f0f0">
+                <div style="font-size:12px;color:#999;margin-bottom:4px">请求地址</div>
+                <input type="text" id="previewUrl" style="width:100%;padding:8px 10px;border:1px solid #d9d9d9;border-radius:4px;font-family:'Consolas','Monaco',monospace;font-size:13px;background:#fff" />
+            </div>
+
+            <!-- 预览Method -->
+            <div style="padding:12px 16px;border-bottom:1px solid #f0f0f0">
+                <div style="font-size:12px;color:#999;margin-bottom:4px">请求方法</div>
+                <select id="previewMethod" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;font-weight:600">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                    <option value="PATCH">PATCH</option>
+                </select>
+            </div>
+
+            <!-- 预览Headers -->
+            <div style="padding:12px 16px;border-bottom:1px solid #f0f0f0">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <span style="font-size:12px;color:#999">Headers（可手动添加）</span>
+                    <button class="btn-default btn-sm" onclick="addPreviewHeader()">+ 添加 Header</button>
+                </div>
+                <div id="previewHeaders"></div>
+            </div>
+
+            <!-- 预览Query Params -->
+            <div style="padding:12px 16px;border-bottom:1px solid #f0f0f0">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                    <span style="font-size:12px;color:#999">Query 参数（可手动编辑）</span>
+                    <button class="btn-default btn-sm" onclick="addPreviewQueryParam()">+ 添加 Query</button>
+                </div>
+                <div id="previewQueryParams"></div>
+            </div>
+
+            <!-- 预览Body -->
+            <div id="previewBodySection" style="padding:12px 16px;border-radius:0 0 6px 6px">
+                <div style="font-size:12px;color:#999;margin-bottom:4px">Request Body（可手动编辑 JSON）</div>
+                <textarea id="previewBody" rows="8" style="width:100%;padding:8px 10px;border:1px solid #d9d9d9;border-radius:4px;font-family:'Consolas','Monaco',monospace;font-size:13px;resize:vertical;background:#fff"></textarea>
+            </div>
+        </div>
+
+        <!-- 执行结果 -->
+        <div id="testResult" style="margin-top:20px;display:none"></div>
+    </div>
+    </div>
+</div>

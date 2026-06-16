@@ -1,0 +1,320 @@
+<div id="page-services" class="page active">
+    <div class="stat-row" id="svcStats"></div>
+
+    <div class="card" data-admin-only>
+        <div class="card-title">添加服务</div>
+        <div class="form-row">
+            <div class="form-group" style="flex:1">
+                <label>服务名称</label>
+                <input id="svcName" placeholder="如 user-service">
+            </div>
+            <div class="form-group" style="flex:2">
+                <label>接口文档地址（probe-api JSON）</label>
+                <input id="svcUrl" placeholder="如 http://api.example.test:8080/api-doc/json">
+            </div>
+            <div class="form-group" style="flex:2">
+                <label>Swagger 文档地址（可选）</label>
+                <input id="svcSwaggerUrl" placeholder="如 http://api.example.test:8080/v2/api-docs">
+            </div>
+            <button class="btn-primary" onclick="addService()">添加</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">服务列表</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>名称</th>
+                    <th>接口文档地址</th>
+                    <th>运行环境</th>
+                    <th>添加时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="svcList"></tbody>
+        </table>
+    </div>
+
+    <div id="svcDetail" class="card" style="display:none">
+        <div class="card-title">
+            <span id="curSvcNameVer"></span>
+            <button class="btn-default btn-sm" style="float:right" onclick="closeSvcDetail()">关闭</button>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab-item active" onclick="switchSvcTab('versions', this)">版本管理</div>
+            <div class="tab-item" onclick="switchSvcTab('base-params', this)">基础参数</div>
+            <div class="tab-item" onclick="switchSvcTab('basic-config', this)">基础配置</div>
+            <div class="tab-item" onclick="switchSvcTab('db-config', this)">DB 配置</div>
+            <div class="tab-item" onclick="switchSvcTab('schema-config', this)">Schema 生成配置</div>
+            <div class="tab-item" onclick="switchSvcTab('code-config', this)">代码仓库配置</div>
+        </div>
+
+        <div id="svcTab-versions" class="svc-tab-content">
+            <div class="form-row" style="margin-bottom:16px">
+                <div class="form-group svc-import-group">
+                    <label>导入方式</label>
+                    <div class="svc-import-actions">
+                        <button class="btn-default svc-import-btn" onclick="openApiImportModal('server')" title="服务端直接拉取 JSON 并导入">
+                            <span class="svc-import-btn-icon">API</span>
+                            <span class="svc-import-btn-text">服务端直连导入</span>
+                        </button>
+                        <button class="btn-default svc-import-btn" onclick="openApiImportModal('web')" title="浏览器拉取 JSON 后传给服务端导入">
+                            <span class="svc-import-btn-icon">WEB</span>
+                            <span class="svc-import-btn-text">浏览器中转导入</span>
+                        </button>
+                        <button class="btn-default svc-import-btn" onclick="openApiImportModal('manual')" title="已经拿到 JSON 时直接粘贴导入">
+                            <span class="svc-import-btn-icon">{ }</span>
+                            <span class="svc-import-btn-text">手动粘贴 JSON</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>标签</th>
+                        <th>接口数</th>
+                        <th>时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="verList"></tbody>
+            </table>
+        </div>
+
+        <div id="svcTab-base-params" class="svc-tab-content" style="display:none">
+            <p style="font-size:12px;color:#999;margin-bottom:14px">补充切面感知不到的参数（如 Authorization、TraceId 等），测试时自动附加</p>
+            <div class="form-row" style="margin-bottom:16px">
+                <div class="form-group">
+                    <label>参数名</label>
+                    <input id="bpName" placeholder="Authorization">
+                </div>
+                <div class="form-group">
+                    <label>类型</label>
+                    <input id="bpType" value="string">
+                </div>
+                <div class="form-group">
+                    <label>位置</label>
+                    <select id="bpParamType">
+                        <option value="header">header</option>
+                        <option value="query">query</option>
+                        <option value="cookie">cookie</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>示例值</label>
+                    <input id="bpExample" placeholder="Bearer xxx">
+                </div>
+                <div class="form-group">
+                    <label>说明</label>
+                    <input id="bpDesc" placeholder="认证令牌">
+                </div>
+                <button class="btn-primary" onclick="addBaseParam()">添加</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>参数名</th>
+                        <th>类型</th>
+                        <th>位置</th>
+                        <th>示例</th>
+                        <th>说明</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="bpList"></tbody>
+            </table>
+        </div>
+
+        <div id="svcTab-code-config" class="svc-tab-content" style="display:none">
+            <div style="padding:16px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa">
+                <div style="font-size:16px;font-weight:600;color:#0f172a;margin-bottom:14px">代码仓库配置</div>
+                <p style="font-size:12px;color:#64748b;margin:0 0 14px">这里只维护服务关联的仓库与凭据。Clone、Pull、Push、代码阅读和 AI 分析请前往云编程。</p>
+                <div class="form-group">
+                    <label>仓库地址</label>
+                    <input id="svcGitRepositoryUrl" placeholder="https://git.example.com/team/project.git">
+                </div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:1">
+                        <label>用户名</label>
+                        <input id="svcGitUsername" placeholder="Git 用户名或访问令牌用户名">
+                    </div>
+                    <div class="form-group" style="flex:1">
+                        <label>密码 / Access Token</label>
+                        <input id="svcGitPassword" type="password" placeholder="留空表示不修改已保存凭据" autocomplete="off">
+                    </div>
+                    <div class="form-group" style="flex:1">
+                        <label>默认分支</label>
+                        <input id="svcGitDefaultBranch" placeholder="main">
+                    </div>
+                </div>
+                <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:#334155;margin-bottom:12px">
+                    <input id="svcGitClearPassword" type="checkbox"> 清空已保存凭据
+                </label>
+                <button class="btn-primary" onclick="saveServiceGitConfig()">保存代码仓库配置</button>
+            </div>
+        </div>
+
+        <div id="svcTab-basic-config" class="svc-tab-content" style="display:none">
+            <div style="margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid #f0f0f0">
+                <div class="form-row">
+                    <div class="form-group" style="flex:1">
+                        <label>默认文档源（probe-api JSON）</label>
+                        <input id="svcDocUrl" placeholder="如 http://api.example.test:8080/api-doc/json">
+                    </div>
+                    <div class="form-group" style="flex:1">
+                        <label>Swagger 文档源</label>
+                        <input id="svcSwaggerDocUrl" placeholder="如 http://api.example.test:8080/v2/api-docs">
+                    </div>
+                </div>
+                <p style="font-size:12px;color:#64748b;margin:6px 0 0">两个源互不覆盖。导入时选择“默认格式”会使用默认源，选择“Swagger 格式”会优先使用 Swagger 源。</p>
+            </div>
+            <p style="font-size:12px;color:#999;margin-bottom:14px">为同一个服务配置多个运行环境。测试请求会把选中的环境 BaseURL 拼接到接口路径前面。</p>
+            <div id="svcEnvList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px"></div>
+            <div class="form-row">
+                <button class="btn-default" onclick="addServiceEnvRow()">+ 添加环境</button>
+                <button class="btn-primary" onclick="saveSvcConfig()">保存基础配置</button>
+            </div>
+        </div>
+
+        <div id="svcTab-schema-config" class="svc-tab-content" style="display:none">
+            <div style="padding:16px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa">
+                <div style="font-size:16px;font-weight:600;color:#0f172a;margin-bottom:14px">Schema 生成配置</div>
+                <div class="form-group">
+                    <label>Schema 生成提示词</label>
+                    <textarea id="svcAiPrompt" rows="10" placeholder="描述项目背景、业务规则、接口编排偏好、变量命名规则和 Schema 生成要求。"
+                        style="width:100%;padding:10px 12px;border:1px solid #d9d9d9;border-radius:6px;font-size:13px;line-height:1.55;resize:vertical"></textarea>
+                </div>
+                <p style="font-size:12px;color:#64748b;margin:6px 0 14px">此提示词用于辅助生成和完善测试流 Schema，例如规定核心业务链路、变量命名、断言方式与分支结构。</p>
+                <button class="btn-primary" onclick="saveSvcConfig()">保存 Schema 生成配置</button>
+            </div>
+        </div>
+
+        <div id="svcTab-db-config" class="svc-tab-content" style="display:none">
+            <div>
+                <p style="font-size:12px;color:#999;margin-bottom:14px">MySQL / Redis 连接属于服务级配置，并按环境维护。测试流里只绑定连接名称，切换环境后会自动切到同名连接。</p>
+                <div class="form-row" style="align-items:flex-end;margin-bottom:16px">
+                    <div class="form-group" style="min-width:220px">
+                        <label>环境</label>
+                        <select id="svcDbEnvSelect" onchange="onSvcDbEnvironmentChange()"></select>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px">
+                    <div style="padding:16px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa">
+                        <div style="font-size:16px;font-weight:600;color:#0f172a;margin-bottom:14px">MySQL 配置</div>
+                        <input id="svcMysqlEditId" type="hidden">
+                        <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-bottom:12px">
+                            <div class="form-group" style="margin:0">
+                                <label>连接名称</label>
+                                <input id="svcMysqlName" placeholder="如 sample-db">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label>Host</label>
+                                <input id="svcMysqlHost" placeholder="如 127.0.0.1">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label>Port</label>
+                                <input id="svcMysqlPort" placeholder="3306">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label>Database</label>
+                                <input id="svcMysqlDatabase" placeholder="如 probe_center">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label>Username</label>
+                                <input id="svcMysqlUsername" placeholder="root">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label>Password</label>
+                                <input id="svcMysqlPassword" type="password" placeholder="Password">
+                            </div>
+                        </div>
+                        <div class="form-row" style="align-items:flex-end;margin-bottom:12px">
+                            <div class="form-group" style="flex:1;margin:0">
+                                <label>说明</label>
+                                <input id="svcMysqlDescription" placeholder="可选说明">
+                            </div>
+                            <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:#334155;padding-bottom:8px">
+                                <input id="svcMysqlReadonly" type="checkbox" checked> 只读
+                            </label>
+                        </div>
+                        <div class="form-row" style="margin-bottom:12px">
+                            <button class="btn-primary" onclick="saveServiceDbConnection('mysql')">保存 MySQL</button>
+                            <button class="btn-default" onclick="resetServiceDbConnectionForm('mysql')">重置</button>
+                        </div>
+                        <div id="svcMysqlConnectionList"></div>
+                    </div>
+
+                    <div style="padding:16px;border:1px solid #e5e7eb;border-radius:8px;background:#fafafa">
+                        <div style="font-size:16px;font-weight:600;color:#0f172a;margin-bottom:14px">Redis 配置</div>
+                        <input id="svcRedisEditId" type="hidden">
+                        <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:12px;margin-bottom:12px">
+                            <div class="form-group" style="margin:0">
+                                <label>连接名称</label>
+                                <input id="svcRedisName" placeholder="如 sample-cache">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label>模式</label>
+                                <select id="svcRedisMode" onchange="refreshRedisModeForm()">
+                                    <option value="standalone">单机</option>
+                                    <option value="sentinel">哨兵</option>
+                                    <option value="cluster">集群</option>
+                                    <option value="masterSlave">主从</option>
+                                </select>
+                            </div>
+                            <div class="form-group" id="svcRedisHostWrap" style="margin:0">
+                                <label>Host</label>
+                                <input id="svcRedisHost" placeholder="Standalone 时填写">
+                            </div>
+                            <div class="form-group" id="svcRedisPortWrap" style="margin:0">
+                                <label>Port</label>
+                                <input id="svcRedisPort" placeholder="6379">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label>DB</label>
+                                <input id="svcRedisDatabase" placeholder="0">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label>Username</label>
+                                <input id="svcRedisUsername" placeholder="可选">
+                            </div>
+                            <div class="form-group" style="margin:0">
+                                <label>Password</label>
+                                <input id="svcRedisPassword" type="password" placeholder="Password">
+                            </div>
+                            <div class="form-group" id="svcRedisMasterNameWrap" style="margin:0">
+                                <label>Master Name</label>
+                                <input id="svcRedisMasterName" placeholder="Sentinel 主节点名称">
+                            </div>
+                        </div>
+                        <div class="form-group" id="svcRedisAddressesWrap" style="margin-bottom:12px">
+                            <label>节点地址</label>
+                            <textarea id="svcRedisAddresses" rows="4" placeholder="哨兵 / 集群 / 主从模式下，每行一个 host:port，也支持逗号分隔"
+                                style="width:100%;padding:10px 12px;border:1px solid #d9d9d9;border-radius:6px;font-size:13px;line-height:1.55;resize:vertical"></textarea>
+                        </div>
+                        <div class="form-row" style="align-items:flex-end;margin-bottom:12px">
+                            <div class="form-group" style="flex:1;margin:0">
+                                <label>说明</label>
+                                <input id="svcRedisDescription" placeholder="可选说明">
+                            </div>
+                            <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:#334155;padding-bottom:8px">
+                                <input id="svcRedisReadonly" type="checkbox" checked> 只读
+                            </label>
+                        </div>
+                        <div class="form-row" style="margin-bottom:12px">
+                            <button class="btn-primary" onclick="saveServiceDbConnection('redis')">保存 Redis</button>
+                            <button class="btn-default" onclick="resetServiceDbConnectionForm('redis')">重置</button>
+                        </div>
+                        <div id="svcRedisConnectionList"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

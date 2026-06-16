@@ -1,0 +1,62 @@
+<div id="page-test-users" class="page">
+    <div class="card">
+        <div class="card-title">测试用户管理</div>
+        <p style="font-size:12px;color:#999;margin-bottom:14px">预设测试用户的通用参数（如 token、userId 等），执行测试时自动填充</p>
+        <div class="filter-bar">
+            <select id="tuSvcSelect" onchange="loadTestUsers()">
+                <option value="">选择服务</option>
+            </select>
+            <button class="btn-primary" onclick="showCreateTestUser()">新建测试用户</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">用户列表</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>名称</th>
+                    <th>描述</th>
+                    <th>创建时间</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="tuList"></tbody>
+        </table>
+    </div>
+
+    <!-- 创建/编辑测试用户弹窗 -->
+    <div id="tuModal" class="modal" style="display:none">
+        <div class="modal-content test-config-modal">
+            <div class="modal-header">
+                <span class="modal-title" id="tuModalTitle">新建测试用户</span>
+                <span class="modal-close" onclick="closeTuModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>用户名称</label>
+                    <input id="tuName" placeholder="如：测试账号A">
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="tuDesc" rows="2" placeholder="用户说明"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Headers 参数</label>
+                    <div id="tuHeadersList"></div>
+                    <button class="btn-default btn-sm" onclick="addTuHeader()">添加 Header</button>
+                </div>
+                <div class="form-group">
+                    <label>通用参数</label>
+                    <div id="tuParamsList"></div>
+                    <button class="btn-default btn-sm" onclick="addTuParam()">添加参数</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-default" onclick="closeTuModal()">取消</button>
+                <button class="btn-primary" onclick="saveTu()">保存</button>
+            </div>
+        </div>
+    </div>
+</div>

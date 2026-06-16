@@ -1,0 +1,33 @@
+<div class="header">
+    <div class="logo">Probe Center</div>
+    <div class="header-project">
+        <span class="header-project-label">当前项目</span>
+        <select id="globalSvcSelect" onchange="onGlobalSvcChange()">
+            <option value="">请选择服务</option>
+        </select>
+    </div>
+    <div class="header-project">
+        <span class="header-project-label">测试用户</span>
+        <select id="globalTestUserSelect" onchange="onGlobalTestUserChange()">
+            <option value="">不使用</option>
+        </select>
+    </div>
+    <div class="header-project">
+        <span class="header-project-label">运行环境</span>
+        <select id="globalEnvSelect" onchange="onGlobalEnvChange()">
+            <option value="">默认</option>
+        </select>
+    </div>
+    <div class="header-project header-request-mode">
+        <span class="header-project-label">流量出口</span>
+        <div class="probe-request-mode-switch" role="group" aria-label="流量出口">
+            <button type="button" data-probe-request-mode-button="server" onclick="setProbeRequestMode('server')">server 发</button>
+            <button type="button" data-probe-request-mode-button="web" onclick="setProbeRequestMode('web')">web 发</button>
+        </div>
+    </div>
+    <div class="header-user">
+        <span id="currentUsername"></span>
+        <span id="currentUserRole" class="role-pill"></span>
+        <button type="button" onclick="logout()">退出</button>
+    </div>
+</div>

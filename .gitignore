@@ -1,0 +1,9 @@
+*.exe
+*.db
+*.log
+config.json
+vendor/
+.idea/
+.vscode/
+data/*
+!data/go.mod

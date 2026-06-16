@@ -1,0 +1,191 @@
+<div id="page-agent-trace" class="page">
+    <div class="breadcrumb">
+        <span class="breadcrumb-item active">Agent Trace</span>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Agent Access</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input id="agentServiceFilter" placeholder="serviceName" style="width:220px;padding:7px 10px;border:1px solid #d9d9d9;border-radius:4px">
+            <button class="btn-primary btn-sm" onclick="loadAgentTracePage()">Refresh</button>
+            <button class="btn-default btn-sm" onclick="openAgentRuleModal()">New Trace Rule</button>
+            <button class="btn-danger btn-sm" onclick="clearAgentInstances()">Clear Instances</button>
+        </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="card" style="min-width:0">
+            <div class="card-title">Instances</div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Instance</th>
+                        <th>Env</th>
+                        <th>Last Seen</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="agentInstanceBody"></tbody>
+            </table>
+        </div>
+
+        <div class="card" style="min-width:0">
+            <div class="card-title">Trace Rules</div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rule</th>
+                        <th>Service</th>
+                        <th>Match</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="agentRuleBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <span>Trace Logs</span>
+            <button class="btn-danger btn-sm" onclick="clearAgentEvents()">Clear Trace Logs</button>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Rule</th>
+                    <th>Service</th>
+                    <th>Requests</th>
+                    <th>Traces</th>
+                    <th>Latest API</th>
+                    <th>Match</th>
+                    <th>Last Hit</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="agentEventBody"></tbody>
+        </table>
+    </div>
+
+    <div id="agentTraceConsoleModal" class="agent-trace-console-modal" style="display:none">
+        <div class="agent-trace-console-shell">
+            <div class="agent-trace-console-header">
+                <div class="agent-trace-console-title">
+                    <span>Trace Console</span>
+                    <code id="agentTraceConsoleTitle">-</code>
+                </div>
+                <div class="agent-trace-console-actions">
+                    <span id="agentTraceConsoleCount" class="agent-trace-console-count">0 requests · 0 traces</span>
+                    <span id="agentTraceConsoleStatus" class="agent-trace-console-status">manual refresh</span>
+                    <button class="btn-default btn-sm" onclick="refreshAgentTraceConsole()">Refresh</button>
+                    <button class="btn-default btn-sm" onclick="closeAgentTraceConsole()">Close</button>
+                </div>
+            </div>
+            <div class="agent-trace-console-toolbar">
+                <input id="agentTraceConsoleSearch" type="text" placeholder="搜索 traceId / path / method / detail" oninput="onAgentTraceFilterChange('console')">
+                <input id="agentTraceIncludePattern" type="text" placeholder="包含规则: support *, ?, /regex/, re:xxx" oninput="onAgentTraceFilterChange('console')">
+                <input id="agentTraceExcludePattern" type="text" placeholder="屏蔽规则: support *, ?, /regex/, re:xxx" oninput="onAgentTraceFilterChange('console')">
+                <span id="agentTraceConsoleSearchStats"></span>
+            </div>
+            <div id="agentTraceConsoleBody" class="agent-trace-console-body"></div>
+        </div>
+    </div>
+
+    <div id="agentSequenceModal" class="agent-trace-console-modal" style="display:none">
+        <div class="agent-trace-console-shell">
+            <div class="agent-trace-console-header">
+                <div class="agent-trace-console-title">
+                    <span>Sequence Diagram</span>
+                    <code id="agentSequenceTitle">-</code>
+                </div>
+                <div class="agent-trace-console-actions">
+                    <span id="agentSequenceCount" class="agent-trace-console-count">0 requests · 0 traces</span>
+                    <span id="agentSequenceStatus" class="agent-trace-console-status">manual refresh</span>
+                    <button class="btn-default btn-sm" onclick="refreshAgentTraceConsole()">Refresh</button>
+                    <button class="btn-default btn-sm" onclick="closeAgentSequenceModal()">Close</button>
+                </div>
+            </div>
+            <div class="agent-trace-console-toolbar">
+                <input id="agentSequenceSearch" type="text" placeholder="搜索 traceId / path / method / detail" oninput="onAgentTraceFilterChange('sequence')">
+                <input id="agentSequenceIncludePattern" type="text" placeholder="包含规则: support *, ?, /regex/, re:xxx" oninput="onAgentTraceFilterChange('sequence')">
+                <input id="agentSequenceExcludePattern" type="text" placeholder="屏蔽规则: support *, ?, /regex/, re:xxx" oninput="onAgentTraceFilterChange('sequence')">
+                <span id="agentSequenceSearchStats"></span>
+            </div>
+            <div id="agentSequenceBody" class="agent-trace-console-body"></div>
+        </div>
+    </div>
+
+    <div id="agentRuleModal" class="modal" style="display:none;z-index:2000">
+        <div class="modal-content" style="max-width:680px">
+            <div class="modal-header">
+                <span class="modal-title">New Trace Rule</span>
+                <span class="modal-close" onclick="closeAgentRuleModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>serviceName *</label>
+                        <input id="agentRuleServiceName" placeholder="user-service">
+                    </div>
+                    <div class="form-group">
+                        <label>instanceId</label>
+                        <input id="agentRuleInstanceId" placeholder="empty means all instances">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>matchLocation</label>
+                        <select id="agentRuleMatchLocation">
+                            <option value="header">header</option>
+                            <option value="query" selected>query</option>
+                            <option value="body">body</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>matchName</label>
+                        <input id="agentRuleMatchName" placeholder="any parameter name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>matchValue</label>
+                        <input id="agentRuleMatchValue" placeholder="empty means exists">
+                    </div>
+                    <div class="form-group">
+                        <label>pathPattern</label>
+                        <input id="agentRulePathPattern" value="/**" placeholder="/api/**">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>TTL minutes</label>
+                        <input id="agentRuleMinutes" type="number" value="30" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input id="agentRuleDescription" placeholder="debug a specific request">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-default" onclick="closeAgentRuleModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveAgentRule()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="agentEventModal" class="modal" style="display:none;z-index:2000">
+        <div class="modal-content" style="max-width:980px;max-height:88vh">
+            <div class="modal-header">
+                <span class="modal-title">Trace Log Detail</span>
+                <span class="modal-close" onclick="closeAgentEventModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="agentEventDetail" style="max-height:70vh;overflow:auto"></div>
+            <div class="modal-footer">
+                <button class="btn-default" onclick="closeAgentEventModal()">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

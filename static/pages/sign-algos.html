@@ -1,0 +1,75 @@
+<div id="page-sign-algos" class="page">
+    <div class="breadcrumb">
+        <span class="breadcrumb-item active">Go 计算脚本</span>
+    </div>
+
+    <div style="display:flex;gap:12px;margin-bottom:16px;align-items:center;flex-wrap:wrap">
+        <button class="btn-primary btn-sm" onclick="openSignAlgoModal()">+ 新建脚本</button>
+        <select id="signScriptTypeFilter" onchange="loadSignAlgos()" style="padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px">
+            <option value="">全部类型</option>
+            <option value="sign">签名脚本</option>
+            <option value="variable">变量脚本</option>
+        </select>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>名称</th>
+                <th>类型</th>
+                <th>描述</th>
+                <th>状态</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody id="signAlgoTableBody"></tbody>
+    </table>
+
+    <div id="signAlgoModal" class="modal" style="display:none;z-index:2000">
+        <div class="modal-content" style="max-width:900px;max-height:90vh">
+            <div class="modal-header">
+                <span class="modal-title" id="signAlgoModalTitle">新建 Go 计算脚本</span>
+                <span class="modal-close" onclick="document.getElementById('signAlgoModal').style.display='none'">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="margin-bottom:16px">
+                    <label>脚本名称 *</label>
+                    <input type="text" id="signAlgoName" placeholder="例如：时间戳签名 / 分页变量计算"
+                        style="width:100%;padding:8px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px">
+                </div>
+
+                <div class="form-group" style="margin-bottom:16px">
+                    <label>脚本类型 *</label>
+                    <select id="signAlgoType" style="width:100%;padding:8px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px">
+                        <option value="sign">签名脚本</option>
+                        <option value="variable">变量脚本</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom:16px">
+                    <label>描述</label>
+                    <input type="text" id="signAlgoDesc" placeholder="说明这个脚本做什么"
+                        style="width:100%;padding:8px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px">
+                </div>
+
+                <div class="form-group" style="margin-bottom:16px;padding:12px;background:#f6ffed;border:1px solid #b7eb8f;border-radius:4px">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                        <label style="font-weight:600;color:#389e0d">Go 代码</label>
+                        <button class="btn-default btn-sm" type="button" onclick="chooseScriptCodeFile()">导入 .go 文件</button>
+                    </div>
+                    <pre id="signAlgoCodeHint" style="font-size:11px;color:#666;margin:0 0 8px 0;white-space:pre-wrap"></pre>
+                    <textarea id="signAlgoCode" rows="16" style="width:100%;padding:10px;border:1px solid #b7eb8f;border-radius:4px;font-family:'Consolas','Monaco',monospace;font-size:12px;resize:vertical;background:#fff"></textarea>
+                    <input id="signAlgoCodeFile" type="file" accept=".go,text/plain" style="display:none" onchange="onScriptCodeFileChange(event)">
+                </div>
+
+                <div id="signCompileResult" style="display:none;padding:10px;border-radius:4px;margin-top:8px"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="saveSignAlgorithm()">保存</button>
+                <button class="btn-success" onclick="compileSignAlgorithm()" id="compileBtn">编译测试</button>
+                <button class="btn-default" onclick="document.getElementById('signAlgoModal').style.display='none'">取消</button>
+            </div>
+        </div>
+    </div>
+</div>
